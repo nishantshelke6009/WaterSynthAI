@@ -1,0 +1,13 @@
+{
+  "target": "COD",
+  "transform": "log1p",
+  "target_mean": 7.458362102508545,
+  "target_std": 1.8563148975372314,
+  "input_size": 224,
+  "backbone": "MobileNetV2",
+  "n_labelled_samples": 179,
+  "n_train": 125,
+  "n_validation": 27,
+  "n_test": 27,
+  "seed": 42
+}

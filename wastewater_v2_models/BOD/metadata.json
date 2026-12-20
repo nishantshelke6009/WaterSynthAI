@@ -1,0 +1,13 @@
+{
+  "target": "BOD",
+  "transform": "log1p",
+  "target_mean": 6.344807147979736,
+  "target_std": 1.757572054862976,
+  "input_size": 224,
+  "backbone": "MobileNetV2",
+  "n_labelled_samples": 172,
+  "n_train": 120,
+  "n_validation": 26,
+  "n_test": 26,
+  "seed": 42
+}

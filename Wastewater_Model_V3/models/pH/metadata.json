@@ -1,0 +1,16 @@
+{
+  "parameter": "pH",
+  "feature_extractor": "ResNet50",
+  "regressor": "SVR",
+  "transform": "none",
+  "samples": 179,
+  "train_samples": 143,
+  "test_samples": 36,
+  "cv_mae": 1.1392590785810737,
+  "test_mae": 1.1362480886286006,
+  "test_rmse": 1.4035733253105707,
+  "test_r2": 0.5213810702127347,
+  "baseline_mae": 1.5282031857031855,
+  "baseline_r2": -0.048724395919501395,
+  "seed": 42
+}

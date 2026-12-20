@@ -1,0 +1,12 @@
+{
+    "parameter": "COD",
+    "feature_extractor": "EfficientNetB0",
+    "regressor": "SVR",
+    "transform": "log1p",
+    "random_seed": 42,
+    "original_train_samples": 143,
+    "removed_train_observations": 7,
+    "cleaned_train_samples": 136,
+    "test_samples": 36,
+    "test_split_unchanged": true
+}

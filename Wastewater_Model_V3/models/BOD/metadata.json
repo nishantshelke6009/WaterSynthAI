@@ -1,0 +1,16 @@
+{
+  "parameter": "BOD",
+  "feature_extractor": "EfficientNetB0",
+  "regressor": "SVR",
+  "transform": "log1p",
+  "samples": 172,
+  "train_samples": 137,
+  "test_samples": 35,
+  "cv_mae": 1255.9277207103057,
+  "test_mae": 1082.5224904204397,
+  "test_rmse": 2252.456506140263,
+  "test_r2": 0.30630244609834345,
+  "baseline_mae": 1746.6500208550574,
+  "baseline_r2": -0.000372149475800887,
+  "seed": 42
+}

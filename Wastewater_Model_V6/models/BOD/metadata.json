@@ -1,0 +1,22 @@
+{
+  "parameter": "BOD",
+  "feature_extractor": "EfficientNetB0",
+  "regressor": "SVR",
+  "hyperparameters": {
+    "C": 10,
+    "epsilon": 0.05,
+    "gamma": "scale"
+  },
+  "transform": "log1p",
+  "samples": 172,
+  "train_samples": 137,
+  "test_samples": 35,
+  "cv_mae": 1251.03271414472,
+  "cv_mae_std": 472.5006715322269,
+  "test_mae": 1073.5262284921887,
+  "test_rmse": 2236.606836624584,
+  "test_r2": 0.3160306637882435,
+  "baseline_mae": 1746.6500208550574,
+  "baseline_r2": -0.000372149475800887,
+  "seed": 42
+}

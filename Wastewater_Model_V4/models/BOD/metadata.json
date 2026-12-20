@@ -1,0 +1,12 @@
+{
+    "parameter": "BOD",
+    "feature_extractor": "EfficientNetB0",
+    "regressor": "SVR",
+    "transform": "log1p",
+    "random_seed": 42,
+    "original_train_samples": 137,
+    "removed_train_observations": 3,
+    "cleaned_train_samples": 134,
+    "test_samples": 35,
+    "test_split_unchanged": true
+}

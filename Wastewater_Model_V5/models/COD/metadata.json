@@ -1,0 +1,17 @@
+{
+  "parameter": "COD",
+  "feature_extractor": "EfficientNetB0",
+  "regressor": "SVR",
+  "transform": "log1p",
+  "samples": 179,
+  "train_samples": 143,
+  "test_samples": 36,
+  "cv_mae": 6405.494971784642,
+  "cv_mae_std": 4712.569238111633,
+  "test_mae": 2243.6120601960783,
+  "test_rmse": 4434.060900168404,
+  "test_r2": 0.5621087344749718,
+  "baseline_mae": 7084.931107226107,
+  "baseline_r2": -0.6472932673871139,
+  "seed": 42
+}

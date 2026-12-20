@@ -1,0 +1,22 @@
+{
+  "parameter": "pH",
+  "feature_extractor": "ResNet50",
+  "regressor": "SVR",
+  "hyperparameters": {
+    "C": 10,
+    "epsilon": 0.05,
+    "gamma": "scale"
+  },
+  "transform": "none",
+  "samples": 179,
+  "train_samples": 143,
+  "test_samples": 36,
+  "cv_mae": 1.1359246047491822,
+  "cv_mae_std": 0.14322322889096012,
+  "test_mae": 1.131812618387246,
+  "test_rmse": 1.399483417398614,
+  "test_r2": 0.5241663259558387,
+  "baseline_mae": 1.5282031857031855,
+  "baseline_r2": -0.048724395919501395,
+  "seed": 42
+}

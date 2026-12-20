@@ -1,0 +1,17 @@
+{
+  "parameter": "Turbidity",
+  "feature_extractor": "ResNet50",
+  "regressor": "SVR",
+  "transform": "log1p",
+  "samples": 161,
+  "train_samples": 128,
+  "test_samples": 33,
+  "cv_mae": 213.8234054450028,
+  "cv_mae_std": 81.00215105139294,
+  "test_mae": 305.87374875268216,
+  "test_rmse": 484.8368367757662,
+  "test_r2": -0.11701966091063931,
+  "baseline_mae": 310.9409327651515,
+  "baseline_r2": -0.05320479086348584,
+  "seed": 42
+}

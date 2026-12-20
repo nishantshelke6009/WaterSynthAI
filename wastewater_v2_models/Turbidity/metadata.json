@@ -1,0 +1,13 @@
+{
+  "target": "Turbidity",
+  "transform": "log1p",
+  "target_mean": 4.840424537658691,
+  "target_std": 1.6764874458312988,
+  "input_size": 224,
+  "backbone": "MobileNetV2",
+  "n_labelled_samples": 161,
+  "n_train": 111,
+  "n_validation": 25,
+  "n_test": 25,
+  "seed": 42
+}

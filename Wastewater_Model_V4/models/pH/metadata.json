@@ -1,0 +1,12 @@
+{
+    "parameter": "pH",
+    "feature_extractor": "ResNet50",
+    "regressor": "SVR",
+    "transform": "none",
+    "random_seed": 42,
+    "original_train_samples": 143,
+    "removed_train_observations": 5,
+    "cleaned_train_samples": 138,
+    "test_samples": 36,
+    "test_split_unchanged": true
+}

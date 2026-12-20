@@ -1,0 +1,13 @@
+{
+  "target": "pH",
+  "transform": "none",
+  "target_mean": 6.8155999183654785,
+  "target_std": 1.9306780099868774,
+  "input_size": 224,
+  "backbone": "MobileNetV2",
+  "n_labelled_samples": 179,
+  "n_train": 125,
+  "n_validation": 27,
+  "n_test": 27,
+  "seed": 42
+}

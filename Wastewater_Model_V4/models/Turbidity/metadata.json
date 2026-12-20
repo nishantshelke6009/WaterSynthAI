@@ -1,0 +1,12 @@
+{
+    "parameter": "Turbidity",
+    "feature_extractor": "ResNet50",
+    "regressor": "SVR",
+    "transform": "log1p",
+    "random_seed": 42,
+    "original_train_samples": 128,
+    "removed_train_observations": 0,
+    "cleaned_train_samples": 128,
+    "test_samples": 33,
+    "test_split_unchanged": true
+}

@@ -1,0 +1,22 @@
+{
+  "parameter": "Turbidity",
+  "feature_extractor": "ResNet50",
+  "regressor": "SVR",
+  "hyperparameters": {
+    "C": 10,
+    "epsilon": 0.05,
+    "gamma": "scale"
+  },
+  "transform": "log1p",
+  "samples": 161,
+  "train_samples": 128,
+  "test_samples": 33,
+  "cv_mae": 212.86683348162668,
+  "cv_mae_std": 80.23300471033029,
+  "test_mae": 305.01636694690615,
+  "test_rmse": 483.47507366235595,
+  "test_r2": -0.11075371792320521,
+  "baseline_mae": 310.9409327651515,
+  "baseline_r2": -0.05320479086348584,
+  "seed": 42
+}
