@@ -1,7 +1,10 @@
+```python
 import streamlit as st
 from PIL import Image
 import pandas as pd
 import traceback
+import hashlib
+import io
 
 from prediction_engine import (
     predict,
@@ -11,37 +14,69 @@ from prediction_engine import (
     TARGETS,
 )
 
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
+
 st.set_page_config(
     page_title="WaterSynthAI",
     page_icon="💧",
     layout="wide",
 )
 
+# --------------------------------------------------
+# CUSTOM CSS
+# --------------------------------------------------
+
 st.markdown("""
 <style>
 .main {
     background-color: #f5f9fc;
 }
+
 .main-title {
     font-size: 42px;
     font-weight: 800;
     color: #087e8b;
     margin-bottom: 0;
 }
+
 .subtitle {
     color: #536779;
     font-size: 16px;
 }
-.metric-card {
+
+.result-card {
     background: white;
     padding: 20px;
     border-radius: 12px;
     border: 1px solid #dce8ef;
+    text-align: center;
+}
+
+.result-label {
+    color: #536779;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.result-value {
+    color: #087e8b;
+    font-size: 27px;
+    font-weight: 800;
 }
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown('<p class="main-title">💧 WaterSynthAI</p>', unsafe_allow_html=True)
+# --------------------------------------------------
+# HEADER
+# --------------------------------------------------
+
+st.markdown(
+    '<p class="main-title">💧 WaterSynthAI</p>',
+    unsafe_allow_html=True,
+)
+
 st.markdown(
     '<p class="subtitle">Multi-Version Wastewater Image-Based '
     'Water Quality Prediction System</p>',
@@ -49,6 +84,10 @@ st.markdown(
 )
 
 st.divider()
+
+# --------------------------------------------------
+# SIDEBAR SETTINGS
+# --------------------------------------------------
 
 with st.sidebar:
     st.header("⚙️ Prediction Settings")
@@ -59,157 +98,281 @@ with st.sidebar:
         index=8,
     )
 
-    selected_target = st.selectbox(
-        "Select Water Quality Parameter",
-        TARGETS,
-    )
-
     st.divider()
 
     st.markdown("### Model Collection")
-    st.write("Versions: V2 to V10")
-    st.write("Parameters: 4")
-    st.write("Saved models: 36")
+    st.write("Model versions: V2 to V10")
+    st.write("Water quality parameters: 4")
+    st.write("Total saved models: 36")
+
+    st.divider()
+
+    st.markdown("### Parameters Predicted")
+
+    for target in TARGETS:
+        st.write(f"✓ {target}")
 
     st.divider()
 
     st.caption(
-        "All trained models are retained. "
-        "Selecting a version loads its original saved model."
+        "The selected model version is used to predict "
+        "all four water quality parameters."
     )
+
+# --------------------------------------------------
+# IMAGE UPLOAD
+# --------------------------------------------------
+
+st.subheader("📷 Upload Wastewater Image")
 
 left, right = st.columns([1, 1], gap="large")
 
 with left:
-    st.subheader("📷 Upload Wastewater Image")
-
     uploaded_file = st.file_uploader(
         "Choose a wastewater image",
         type=["jpg", "jpeg", "png"],
         help="Upload a clear RGB image of a wastewater sample.",
     )
 
-    if uploaded_file:
+    image = None
+    image_key = None
+
+    if uploaded_file is not None:
         try:
-            image = Image.open(uploaded_file).convert("RGB")
+            image_bytes = uploaded_file.getvalue()
+            image_key = hashlib.sha256(image_bytes).hexdigest()
+
+            image = Image.open(
+                io.BytesIO(image_bytes)
+            ).convert("RGB")
+
             st.image(
                 image,
                 caption="Uploaded wastewater sample",
                 use_container_width=True,
             )
+
         except Exception as error:
             st.error(f"Could not open image: {error}")
-            image = None
+
     else:
-        image = None
         st.info("Upload an image to begin prediction.")
 
 with right:
-    st.subheader("🧪 Prediction")
+    st.markdown("### Selected Configuration")
 
-    st.markdown(f"**Selected model:** {selected_version}")
-    st.markdown(f"**Parameter:** {selected_target}")
+    st.markdown(f"**Model Version:** {selected_version}")
 
-    metrics = get_metrics(selected_version, selected_target)
+    st.markdown("**Prediction Type:** All Parameters")
 
-    if metrics:
-        st.markdown("#### Selected Model Evaluation")
+    st.markdown("""
+    The selected model version will analyse the uploaded image
+    and generate predictions for:
 
-        m1, m2, m3 = st.columns(3)
+    - pH
+    - Turbidity
+    - BOD
+    - COD
+    """)
 
-        m1.metric(
-            "MAE",
-            f"{metrics['MAE']:.3f}" if metrics["MAE"] is not None else "N/A",
-        )
-        m2.metric(
-            "RMSE",
-            f"{metrics['RMSE']:.3f}" if metrics["RMSE"] is not None else "N/A",
-        )
-        m3.metric(
-            "R²",
-            f"{metrics['R2']:.3f}" if metrics["R2"] is not None else "N/A",
-        )
+    st.info(
+        "One image + one model version = four parameter predictions."
+    )
 
-        st.caption(
-            "These are evaluation metrics from the saved model's test results, "
-            "not measurements of the uploaded image."
-        )
-
-    st.divider()
-
-    if st.button(
-        "🔍 Predict Water Quality",
-        type="primary",
-        use_container_width=True,
-        disabled=image is None,
-    ):
-        try:
-            with st.spinner(
-                f"Loading {selected_version} {selected_target} model "
-                "and analysing image..."
-            ):
-                result = predict(
-                    selected_version,
-                    selected_target,
-                    image,
-                )
-
-            st.success("Prediction completed successfully!")
-
-            unit = {
-                "pH": "",
-                "Turbidity": " (dataset units)",
-                "BOD": " (dataset units)",
-                "COD": " (dataset units)",
-            }[selected_target]
-
-            st.markdown("### Predicted Value")
-
-            st.metric(
-                label=f"{selected_target} Prediction",
-                value=f"{result:,.3f}{unit}",
-            )
-
-            st.info(
-                f"Prediction generated using {selected_version} "
-                f"for {selected_target}."
-            )
-
-        except Exception as error:
-            st.error(f"Prediction failed: {error}")
-            with st.expander("Technical error details"):
-                st.code(traceback.format_exc())
+# --------------------------------------------------
+# PREDICT ALL FOUR PARAMETERS
+# --------------------------------------------------
 
 st.divider()
 
-with st.expander("📊 View All 36 Saved Models"):
-    inventory = check_model_inventory()
+st.subheader("🧪 Water Quality Prediction")
+
+if st.button(
+    "🔍 Predict All Parameters",
+    type="primary",
+    use_container_width=True,
+    disabled=image is None,
+):
+
+    results = {}
+
+    progress = st.progress(0)
+
+    try:
+        with st.spinner(
+            f"Analysing image using {selected_version} models..."
+        ):
+
+            for index, target in enumerate(TARGETS):
+
+                try:
+                    prediction = predict(
+                        selected_version,
+                        target,
+                        image,
+                    )
+
+                    results[target] = {
+                        "status": "success",
+                        "value": float(prediction),
+                    }
+
+                except Exception as error:
+                    results[target] = {
+                        "status": "error",
+                        "message": str(error),
+                    }
+
+                progress.progress(
+                    (index + 1) / len(TARGETS)
+                )
+
+        st.session_state["prediction_results"] = {
+            "version": selected_version,
+            "image_key": image_key,
+            "results": results,
+        }
+
+    except Exception as error:
+        st.error(f"Prediction process failed: {error}")
+
+    finally:
+        progress.empty()
+
+# --------------------------------------------------
+# DISPLAY ALL FOUR PREDICTIONS
+# --------------------------------------------------
+
+saved_prediction = st.session_state.get(
+    "prediction_results"
+)
+
+if (
+    saved_prediction
+    and saved_prediction["version"] == selected_version
+    and saved_prediction["image_key"] == image_key
+):
+
+    results = saved_prediction["results"]
+
+    st.success(
+        f"Prediction process completed for {selected_version}!"
+    )
+
+    st.markdown("### 📊 Predicted Water Quality Parameters")
+
+    result_columns = st.columns(4)
+
+    units = {
+        "pH": "",
+        "Turbidity": "dataset units",
+        "BOD": "dataset units",
+        "COD": "dataset units",
+    }
+
+    for index, target in enumerate(TARGETS):
+
+        with result_columns[index]:
+
+            st.markdown(
+                f'<div class="result-card">'
+                f'<div class="result-label">{target}</div>',
+                unsafe_allow_html=True,
+            )
+
+            if results[target]["status"] == "success":
+
+                value = results[target]["value"]
+
+                st.markdown(
+                    f'<div class="result-value">'
+                    f'{value:,.3f}</div>',
+                    unsafe_allow_html=True,
+                )
+
+                if units[target]:
+                    st.caption(units[target])
+
+                st.success("Predicted")
+
+            else:
+                st.error("Prediction failed")
+
+            st.markdown("</div>", unsafe_allow_html=True)
+
+    # ----------------------------------------------
+    # PREDICTION SUMMARY TABLE
+    # ----------------------------------------------
+
+    st.markdown("### 📋 Prediction Summary")
+
+    summary_rows = []
+
+    for target in TARGETS:
+
+        if results[target]["status"] == "success":
+
+            summary_rows.append({
+                "Parameter": target,
+                "Predicted Value": round(
+                    results[target]["value"], 3
+                ),
+                "Status": "Successful",
+            })
+
+        else:
+
+            summary_rows.append({
+                "Parameter": target,
+                "Predicted Value": "N/A",
+                "Status": "Failed",
+            })
+
+    summary_df = pd.DataFrame(summary_rows)
 
     st.dataframe(
-        inventory,
+        summary_df,
         use_container_width=True,
         hide_index=True,
     )
 
-    found = int(inventory["Exists"].sum())
-    total = len(inventory)
+    # ----------------------------------------------
+    # MODEL EVALUATION METRICS
+    # ----------------------------------------------
 
-    st.write(f"Model files found: **{found}/{total}**")
+    st.divider()
 
-    if found == total:
-        st.success("All 36 model files are present.")
-    else:
-        st.warning("Some model files are missing.")
+    st.markdown("### 📈 Model Evaluation Metrics")
 
-st.divider()
+    st.caption(
+        "These metrics describe model evaluation performance. "
+        "They are not measurements of the uploaded image."
+    )
 
-st.markdown("### ⚠️ Research Prototype Disclaimer")
-st.warning(
-    "These image-based predictions are experimental estimates from a "
-    "limited research dataset. They are not laboratory measurements and "
-    "must not be used for regulatory compliance, public-health or safety "
-    "decisions, or real wastewater-treatment decisions. Confirm water "
-    "quality using validated laboratory testing."
-)
+    metric_rows = []
 
-st.caption("WaterSynthAI | Wastewater Research Project | Model Versions V2–V10")
+    for target in TARGETS:
+
+        try:
+            metrics = get_metrics(
+                selected_version,
+                target,
+            )
+
+            if metrics:
+                metric_rows.append({
+                    "Parameter": target,
+                    "MAE": (
+                        round(metrics["MAE"], 3)
+                        if metrics["MAE"] is not None
+                        else "N/A"
+                    ),
+                    "RMSE": (
+                        round(metrics["RMSE"], 3)
+                        if metrics["RMSE"] is not None
+                        else "N/A"
+                    ),
+                    "R²": (
+                        round(metrics["R2"], 3)
+                        if metrics["R2"] is not None
+                        else "N
