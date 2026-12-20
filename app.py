@@ -469,4 +469,4 @@ st.caption(
     "WaterSynthAI | Wastewater Research Project | "
     "Model Versions V2–V10"
 )
-```
+
