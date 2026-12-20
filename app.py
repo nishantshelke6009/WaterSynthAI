@@ -335,6 +335,7 @@ if (
         hide_index=True,
     )
 
+
     # ----------------------------------------------
     # MODEL EVALUATION METRICS
     # ----------------------------------------------
@@ -372,13 +373,21 @@ if (
                         else "N/A"
                     ),
                     "R²": (
-    round(metrics["R2"], 3)
-    if metrics["R2"] is not None
-    else "N/A"
-),
-            })
+                        round(metrics["R2"], 3)
+                        if metrics["R2"] is not None
+                        else "N/A"
+                    ),
+                })
 
-        else:
+            else:
+                metric_rows.append({
+                    "Parameter": target,
+                    "MAE": "N/A",
+                    "RMSE": "N/A",
+                    "R²": "N/A",
+                })
+
+        except Exception:
             metric_rows.append({
                 "Parameter": target,
                 "MAE": "N/A",
@@ -393,6 +402,7 @@ if (
         use_container_width=True,
         hide_index=True,
     )
+
 
     # ----------------------------------------------
     # TECHNICAL ERRORS
