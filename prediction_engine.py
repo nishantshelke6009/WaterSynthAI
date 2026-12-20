@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from functools import lru_cache
 import json
@@ -5,19 +6,13 @@ import json
 import numpy as np
 import pandas as pd
 import joblib
-import tensorflow as tf
-import torch
 from PIL import Image
-import cv2
-
-from torchvision import models
-from skimage.feature import local_binary_pattern, graycomatrix, graycoprops
 
 
 BASE = Path(__file__).resolve().parent
+
 TARGETS = ["pH", "Turbidity", "BOD", "COD"]
 VERSIONS = [f"V{i}" for i in range(2, 11)]
-DEVICE = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 
 def target_key(target):
@@ -57,8 +52,10 @@ def metadata_path(version, target):
 
 def read_metadata(version, target):
     path = metadata_path(version, target)
+
     if path and path.exists():
         return json.loads(path.read_text())
+
     return {}
 
 
@@ -70,6 +67,7 @@ def load_saved_model(version, target):
         raise FileNotFoundError(f"Model not found: {path}")
 
     if version == "V2":
+        import tensorflow as tf
         return tf.keras.models.load_model(path, compile=False)
 
     return joblib.load(path)
@@ -111,6 +109,8 @@ def predict_v2(image, target):
 
 @lru_cache(maxsize=3)
 def load_tf_feature_extractor(name):
+    import tensorflow as tf
+
     constructors = {
         "ResNet50": (
             tf.keras.applications.ResNet50,
@@ -164,26 +164,40 @@ def extract_tf_features(image, extractor_name):
 
 @lru_cache(maxsize=1)
 def load_torch_feature_extractors():
+    import torch
+    from torchvision import models
+
+    # Streamlit Cloud uses CPU.
+    device = torch.device("cpu")
+
     res_weights = models.ResNet50_Weights.DEFAULT
     eff_weights = models.EfficientNet_B0_Weights.DEFAULT
 
     resnet = models.resnet50(weights=res_weights)
     resnet.fc = torch.nn.Identity()
-    resnet = resnet.to(DEVICE).eval()
+    resnet = resnet.to(device).eval()
 
     efficientnet = models.efficientnet_b0(weights=eff_weights)
     efficientnet.classifier = torch.nn.Identity()
-    efficientnet = efficientnet.to(DEVICE).eval()
+    efficientnet = efficientnet.to(device).eval()
 
     return (
         resnet,
         efficientnet,
         res_weights.transforms(),
         eff_weights.transforms(),
+        device,
     )
 
 
 def handcrafted_features(image):
+    import cv2
+    from skimage.feature import (
+        local_binary_pattern,
+        graycomatrix,
+        graycoprops,
+    )
+
     rgb = np.array(
         image.resize((224, 224)).convert("RGB")
     )
@@ -209,6 +223,7 @@ def handcrafted_features(image):
             hist, _ = np.histogram(
                 values, bins=16, range=(0, 256)
             )
+
             hist = hist / max(hist.sum(), 1)
             features.extend(hist)
 
@@ -219,6 +234,7 @@ def handcrafted_features(image):
     hist, _ = np.histogram(
         lbp.ravel(), bins=10, range=(0, 10)
     )
+
     features.extend(hist / max(hist.sum(), 1))
 
     quantized = (gray // 16).astype(np.uint8)
@@ -253,14 +269,20 @@ def handcrafted_features(image):
 
 
 def extract_hybrid_features(image):
-    resnet, efficientnet, res_transform, eff_transform = (
-        load_torch_feature_extractors()
-    )
+    import torch
+
+    (
+        resnet,
+        efficientnet,
+        res_transform,
+        eff_transform,
+        device,
+    ) = load_torch_feature_extractors()
 
     image = image.convert("RGB")
 
-    res_input = res_transform(image).unsqueeze(0).to(DEVICE)
-    eff_input = eff_transform(image).unsqueeze(0).to(DEVICE)
+    res_input = res_transform(image).unsqueeze(0).to(device)
+    eff_input = eff_transform(image).unsqueeze(0).to(device)
 
     with torch.inference_mode():
         res_features = resnet(res_input).cpu().numpy().ravel()
@@ -302,8 +324,6 @@ def predict_v3_to_v6(version, image, target):
 
     features = extract_tf_features(image, extractor)
 
-    # Saved Pipeline / TransformedTargetRegressor handles its
-    # own target inverse transformation.
     prediction = model.predict(features)
     value = float(np.asarray(prediction).reshape(-1)[0])
 
@@ -322,8 +342,8 @@ def predict_v7_to_v10(version, image, target):
     features = extract_hybrid_features(image)
 
     if version == "V9":
-        # V9 stores a dictionary containing its fitted pipeline.
         model = saved["model"]
+
         prediction = float(
             np.asarray(model.predict(features)).reshape(-1)[0]
         )
@@ -332,8 +352,6 @@ def predict_v7_to_v10(version, image, target):
             prediction = float(np.expm1(prediction))
 
     else:
-        # V7, V8 and V10 saved estimators handle their own
-        # transformations, including TransformedTargetRegressor.
         prediction = float(
             np.asarray(saved.predict(features)).reshape(-1)[0]
         )
@@ -459,5 +477,3 @@ def check_model_inventory():
             })
 
     return pd.DataFrame(results)
-
-
