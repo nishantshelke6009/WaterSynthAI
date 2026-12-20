@@ -372,6 +372,91 @@ if (
                         else "N/A"
                     ),
                     "R²": (
-                        round(metrics["R2"], 3)
-                        if metrics["R2"] is not None
-                        else "N
+    round(metrics["R2"], 3)
+    if metrics["R2"] is not None
+    else "N/A"
+),
+            })
+
+        else:
+            metric_rows.append({
+                "Parameter": target,
+                "MAE": "N/A",
+                "RMSE": "N/A",
+                "R²": "N/A",
+            })
+
+    metrics_df = pd.DataFrame(metric_rows)
+
+    st.dataframe(
+        metrics_df,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    # ----------------------------------------------
+    # TECHNICAL ERRORS
+    # ----------------------------------------------
+
+    failed_targets = [
+        target
+        for target in TARGETS
+        if results[target]["status"] == "error"
+    ]
+
+    if failed_targets:
+        st.warning(
+            "Some parameter predictions could not be completed."
+        )
+
+        for target in failed_targets:
+            with st.expander(f"Technical error: {target}"):
+                st.code(results[target]["message"])
+
+# --------------------------------------------------
+# MODEL INVENTORY
+# --------------------------------------------------
+
+st.divider()
+
+with st.expander("📦 View All 36 Saved Models"):
+
+    inventory = check_model_inventory()
+
+    st.dataframe(
+        inventory,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    found = int(inventory["Exists"].sum())
+    total = len(inventory)
+
+    st.write(f"Model files found: **{found}/{total}**")
+
+    if found == total:
+        st.success("All 36 model files are present.")
+    else:
+        st.warning("Some model files are missing.")
+
+# --------------------------------------------------
+# DISCLAIMER
+# --------------------------------------------------
+
+st.divider()
+
+st.markdown("### ⚠️ Research Prototype Disclaimer")
+
+st.warning(
+    "These image-based predictions are experimental estimates "
+    "from a limited research dataset. They are not laboratory "
+    "measurements and must not be used for regulatory compliance, "
+    "public-health or safety decisions, or real wastewater-treatment "
+    "decisions. Confirm water quality using validated laboratory testing."
+)
+
+st.caption(
+    "WaterSynthAI | Wastewater Research Project | "
+    "Model Versions V2–V10"
+)
+```
